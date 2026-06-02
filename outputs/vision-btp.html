@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision BTP — Le casque IA de chantier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    /* ─── VARIABLES (LIGHT) ─── */
+    :root {
+      --bg: #F8F7F4;
+      --bg-alt: #F0EDE8;
+      --text: #1A1A1A;
+      --text-muted: #555;
+      --accent-orange: #FF6B2B;
+      --accent-blue: #0066FF;
+      --card-bg: #FFFFFF;
+      --nav-bg: rgba(248, 247, 244, 0.88);
+      --border: rgba(0,0,0,0.08);
+      --shadow: 0 4px 32px rgba(0,0,0,0.07);
+      --dark-section: #111318;
+      --ticker-bg: #1A1A1A;
+      --ticker-text: #F8F7F4;
+    }
+
+    /* ─── DARK MODE ─── */
+    [data-theme="dark"] {
+      --bg: #0D0D0D;
+      --bg-alt: #161616;
+      --text: #F0F0F0;
+      --text-muted: #999;
+      --card-bg: #1C1C1C;
+      --nav-bg: rgba(13, 13, 13, 0.88);
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 4px 32px rgba(0,0,0,0.4);
+      --dark-section: #050508;
+      --ticker-bg: #F0F0F0;
+      --ticker-text: #0D0D0D;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      padding: 0 5%;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s ease;
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.03em;
+    }
+    .nav-logo span { color: var(--accent-orange); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent-orange); }
+
+    /* ─── DARK MODE TOGGLE ─── */
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      width: 48px; height: 28px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      transition: transform 0.3s ease;
+    }
+    [data-theme="dark"] .theme-toggle::after { transform: translateX(20px); }
+    .toggle-icons {
+      position: absolute; inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .hero-bg video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.38);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(13,13,13,0.7) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      padding: 0 5%;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 107, 43, 0.2);
+      border: 1px solid rgba(255, 107, 43, 0.5);
+      color: #FF6B2B;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+    }
+    .hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1.0;
+      color: #fff;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(90deg, #FF6B2B, #FF9A00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: rgba(255,255,255,0.75);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent-orange);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 16px 36px;
+      border-radius: 50px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 0 0 rgba(255,107,43,0.5);
+    }
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(255,107,43,0.4);
+    }
+    .hero-cta svg { transition: transform 0.2s; }
+    .hero-cta:hover svg { transform: translateX(4px); }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+    }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap {
+      background: var(--ticker-bg);
+      color: var(--ticker-text);
+      padding: 14px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      animation: ticker 28s linear infinite;
+    }
+    .ticker-inner:hover { animation-play-state: paused; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0 2rem;
+    }
+    .ticker-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 120px 5%; }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-orange);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .section-desc {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.8;
+    }
+
+    /* ─── PRODUCT SECTION ─── */
+    #produit {
+      background: var(--bg);
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 120px 5%;
+    }
+    .product-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    .product-header .section-desc { margin: 0 auto; }
+
+    .product-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+    .product-img-wrap {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .product-img-badge {
+      position: absolute;
+      bottom: 20px; left: 20px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .product-img-badge span { color: #FF6B2B; }
+
+    .product-text .section-title { margin-bottom: 1rem; }
+    .product-text p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+    .product-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .product-tag {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ─── CARDS AVANTAGES ─── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,107,43,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+    .card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+      font-size: 1.5rem;
+    }
+    .card-icon.orange { background: rgba(255,107,43,0.12); }
+    .card-icon.blue { background: rgba(0,102,255,0.1); }
+    .card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ─── FEATURES SECTION ─── */
+    #fonctionnalites {
+      background: var(--bg-alt);
+      padding: 120px 5%;
+    }
+    .features-container { max-width: 1300px; margin: 0 auto; }
+    .features-header { text-align: center; margin-bottom: 80px; }
+    .features-header .section-desc { margin: 0 auto; }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-bottom: 80px;
+    }
+    .feature-row.reverse { direction: rtl; }
+    .feature-row.reverse > * { direction: ltr; }
+
+    .feature-img {
+      border-radius: 24px;
+      overflow: hidden;
+      aspect-ratio: 16/10;
+    }
+    .feature-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .feature-img:hover img { transform: scale(1.04); }
+
+    .feature-text {}
+    .feature-number {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 5rem;
+      line-height: 1;
+      color: var(--border);
+      margin-bottom: -1rem;
+      letter-spacing: -0.05em;
+    }
+    .feature-text h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .feature-text p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+    .feature-list li::before {
+      content: '→';
+      color: var(--accent-orange);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── VIDEO SECTION ─── */
+    #video-demo {
+      background: var(--dark-section);
+      padding: 120px 5%;
+    }
+    .video-container { max-width: 1100px; margin: 0 auto; }
+    .video-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .video-header .section-title { color: #F0F0F0; }
+    .video-header .section-desc {
+      color: rgba(255,255,255,0.5);
+      margin: 0 auto;
+    }
+
+    .video-player-wrap {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+    }
+    /* Liseré orange sur le bord supérieur */
+    .video-player-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FF6B2B, #0066FF);
+      z-index: 2;
+    }
+    .video-player-wrap video {
+      width: 100%;
+      display: block;
+    }
+
+    .video-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.8rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .video-meta-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+    .video-meta-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .video-tag {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 50px;
+    }
+
+    /* ─── TECHNOLOGY SECTION ─── */
+    #technologie {
+      background: var(--dark-section);
+      color: #F0F0F0;
+      padding: 120px 5%;
+    }
+    .tech-container { max-width: 1300px; margin: 0 auto; }
+    .tech-header { text-align: center; margin-bottom: 80px; }
+    .tech-header .section-title { color: #F0F0F0; }
+    .tech-header .section-desc { color: rgba(255,255,255,0.5); margin: 0 auto; }
+
+    /* Chiffres clés */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 80px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(255,107,43,0.5); }
+    .stat-number {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #FF6B2B, #0066FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.4;
+    }
+
+    /* Architecture */
+    .tech-arch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .tech-arch-img {
+      border-radius: 24px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .tech-arch-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.8) saturate(0.8) hue-rotate(200deg);
+    }
+    .tech-arch-text {}
+    .tech-arch-text .section-label { color: #0066FF; }
+    .tech-arch-text h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: #F0F0F0;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .tech-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .tech-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .tech-item-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .tech-item-text {}
+    .tech-item-text strong {
+      display: block;
+      font-weight: 600;
+      color: #F0F0F0;
+      margin-bottom: 2px;
+    }
+    .tech-item-text span {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* ─── WHY SECTION ─── */
+    #pourquoi {
+      background: var(--bg);
+      padding: 120px 5%;
+    }
+    .why-container { max-width: 1300px; margin: 0 auto; }
+    .why-header { text-align: center; margin-bottom: 80px; }
+    .why-header .section-desc { margin: 0 auto; }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .why-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .why-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow);
+    }
+    .why-card-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .why-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .why-avatar.a { background: rgba(255,107,43,0.12); }
+    .why-avatar.b { background: rgba(0,102,255,0.1); }
+    .why-avatar.c { background: rgba(0,180,100,0.1); }
+    .why-card-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+    .why-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .why-benefits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .why-benefits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .benefit-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .benefit-dot.orange { background: var(--accent-orange); }
+    .benefit-dot.blue { background: var(--accent-blue); }
+    .benefit-dot.green { background: #00B464; }
+
+    /* ─── CONTACT ─── */
+    #contact {
+      background: var(--bg-alt);
+      padding: 120px 5% 0;
+    }
+    .contact-container { max-width: 1000px; margin: 0 auto; }
+    .contact-header { text-align: center; margin-bottom: 60px; }
+    .contact-header .section-desc { margin: 0 auto; }
+
+    .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .form-group input,
+    .form-group textarea {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--accent-orange); }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--text-muted); opacity: 0.5; }
+
+    .form-submit {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--accent-orange);
+      color: #fff;
+      border: none;
+      padding: 16px 48px;
+      border-radius: 50px;
+      font-family: 'Barlow', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(255,107,43,0.35);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark-section);
+      color: rgba(255,255,255,0.5);
+      padding: 60px 5% 40px;
+    }
+    .footer-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 4rem;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 40px;
+    }
+    .footer-brand .nav-logo {
+      color: #fff;
+      display: inline-block;
+      margin-bottom: 1rem;
+      font-size: 1.6rem;
+    }
+    .footer-brand p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 320px;
+    }
+    .footer-socials {
+      display: flex;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    .social-btn {
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .social-btn:hover {
+      background: rgba(255,107,43,0.2);
+      transform: translateY(-2px);
+    }
+    .footer-col h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-col ul li a {
+      text-decoration: none;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--accent-orange); }
+
+    /* QR Code footer */
+    .footer-qr {
+      padding: 36px 0;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 32px;
+    }
+    .footer-qr-inner {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+    }
+    #qrcode {
+      flex-shrink: 0;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      line-height: 0;
+    }
+    #qrcode canvas, #qrcode img { border-radius: 4px; }
+    .footer-qr-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #F0F0F0;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+    .footer-qr-sub {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.4);
+      line-height: 1.5;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .footer-bottom a {
+      color: rgba(255,255,255,0.35);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-bottom a:hover { color: var(--accent-orange); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) {
+      section { padding: 80px 5%; }
+      .product-visual,
+      .feature-row,
+      .feature-row.reverse,
+      .tech-arch,
+      .why-grid { grid-template-columns: 1fr; }
+      .feature-row.reverse { direction: ltr; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .contact-form { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .footer-top { grid-template-columns: 1fr; gap: 2.5rem; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+      .why-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── CONCURRENTS ─── */
+    #concurrents {
+      background: var(--bg-alt);
+      padding: 120px 5%;
+    }
+    .competitors-container { max-width: 1300px; margin: 0 auto; }
+    .competitors-header { text-align: center; margin-bottom: 60px; }
+    .competitors-header .section-desc { margin: 0 auto; }
+
+    .competitors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 60px;
+    }
+    .comp-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .comp-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .comp-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .comp-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 50px;
+    }
+    .comp-badge.direct {
+      background: rgba(255, 107, 43, 0.1);
+      color: var(--accent-orange);
+      border: 1px solid rgba(255, 107, 43, 0.25);
+    }
+    .comp-badge.indirect {
+      background: rgba(0,102,255,0.08);
+      color: var(--accent-blue);
+      border: 1px solid rgba(0,102,255,0.2);
+    }
+    .comp-origin {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .comp-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+      letter-spacing: -0.02em;
+    }
+    .comp-name span {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .comp-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .comp-pros-cons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.2rem;
+    }
+    .comp-pros, .comp-cons {
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+    .comp-pros { background: rgba(0,180,100,0.07); border: 1px solid rgba(0,180,100,0.15); }
+    .comp-cons { background: rgba(255,60,60,0.06); border: 1px solid rgba(255,60,60,0.15); }
+    .comp-pros-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #00A855;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .comp-cons-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #E03030;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .comp-pros ul, .comp-cons ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .comp-pros ul li, .comp-cons ul li {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .comp-price-tag {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .comp-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--accent-orange);
+    }
+    .comp-price-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── TABLE COMPARAISON ─── */
+    .comp-table-wrap {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 60px;
+    }
+    .comp-table-title {
+      margin-bottom: 1.5rem;
+    }
+    .comp-table-title h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .comp-table-scroll { overflow-x: auto; }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .comp-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+    }
+    .comp-table th.vision-col {
+      color: var(--accent-orange);
+      background: rgba(255,107,43,0.04);
+      border-radius: 8px 8px 0 0;
+    }
+    .comp-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .comp-table td.vision-col {
+      background: rgba(255,107,43,0.04);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table tr:hover td { background: var(--bg-alt); }
+    .comp-table tr:hover td.vision-col { background: rgba(255,107,43,0.08); }
+    .check { color: #00A855; font-weight: 700; }
+    .check-partial { color: #FF9900 !important; }
+    .cross { color: #E03030; font-weight: 700; }
+
+    /* ─── ADVANTAGE BLOCK ─── */
+    .comp-advantage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      background: var(--dark-section);
+      border-radius: 24px;
+      padding: 3rem;
+    }
+    .comp-advantage-text .section-label { color: #0066FF; }
+    .comp-advantage-text h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      color: #F0F0F0;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .comp-advantage-text p {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.8;
+    }
+    .comp-advantage-text strong { color: #FF6B2B; font-weight: 700; }
+    .comp-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .comp-pillar {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      grid-template-rows: auto auto;
+      gap: 2px 12px;
+      align-items: center;
+    }
+    .comp-pillar-icon {
+      grid-row: 1 / 3;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+    .comp-pillar strong {
+      font-weight: 700;
+      color: #F0F0F0;
+      font-size: 0.95rem;
+    }
+    .comp-pillar span {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 1024px) {
+      .competitors-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .competitors-grid { grid-template-columns: 1fr; }
+      .comp-advantage { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    /* ─── TARIFS ─── */
+    #tarifs {
+      background: var(--bg);
+      padding: 120px 5%;
+    }
+    .tarifs-container { max-width: 1100px; margin: 0 auto; }
+    .tarifs-header { text-align: center; margin-bottom: 70px; }
+    .tarifs-header .section-desc { margin: 0 auto; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 50px;
+    }
+    .pricing-card {
+      border-radius: 28px;
+      padding: 2.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .pricing-card:hover { transform: translateY(-6px); }
+    .pricing-card.capex {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .pricing-card.saas {
+      background: linear-gradient(135deg, #FF6B2B, #FF9A00);
+    }
+    .pricing-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+    }
+    .pricing-card.capex .pricing-pill {
+      background: var(--bg-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .pricing-card.saas .pricing-pill {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .pricing-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .pricing-card.capex .pricing-label { color: var(--text); }
+    .pricing-card.saas .pricing-label { color: #fff; }
+    .pricing-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 1.2rem 0;
+    }
+    .pricing-currency {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 2rem;
+    }
+    .pricing-number {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 5rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .pricing-suffix {
+      font-size: 1rem;
+      font-weight: 500;
+      opacity: 0.7;
+      align-self: flex-end;
+      padding-bottom: 10px;
+    }
+    .pricing-card.capex .pricing-currency,
+    .pricing-card.capex .pricing-number { color: var(--text); }
+    .pricing-card.saas .pricing-currency,
+    .pricing-card.saas .pricing-number { color: #fff; }
+    .pricing-card.capex .pricing-suffix { color: var(--text-muted); }
+    .pricing-card.saas .pricing-suffix { color: rgba(255,255,255,0.75); }
+    .pricing-desc {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      margin-bottom: 1.8rem;
+    }
+    .pricing-card.capex .pricing-desc { color: var(--text-muted); }
+    .pricing-card.saas .pricing-desc { color: rgba(255,255,255,0.85); }
+    .pricing-includes {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pricing-includes li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .pricing-card.capex .pricing-includes li { color: var(--text-muted); }
+    .pricing-card.saas .pricing-includes li { color: rgba(255,255,255,0.9); }
+    .price-check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .pricing-card.capex .price-check { background: rgba(0,180,100,0.1); color: #00A855; }
+    .pricing-card.saas .price-check { background: rgba(255,255,255,0.25); color: #fff; }
+
+    /* ROI Banner */
+    .roi-banner {
+      background: var(--dark-section);
+      border-radius: 20px;
+      padding: 2.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .roi-text .section-label { color: #FF6B2B; margin-bottom: 0.5rem; }
+    .roi-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: #F0F0F0;
+      letter-spacing: -0.02em;
+    }
+    .roi-sub {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 0.4rem;
+      max-width: 500px;
+    }
+    .roi-figures { display: flex; gap: 3rem; flex-shrink: 0; }
+    .roi-figure { text-align: center; }
+    .roi-number {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      background: linear-gradient(90deg, #FF6B2B, #FF9A00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .roi-figure-label { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+    /* Pièces de remplacement */
+    .spare-parts {
+      margin-top: 50px;
+    }
+    .spare-parts-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .spare-parts-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .spare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .spare-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .spare-item:hover {
+      border-color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+    .spare-item-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .spare-item-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .spare-item-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--accent-orange);
+      white-space: nowrap;
+    }
+    .spare-note {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+      .roi-banner { flex-direction: column; align-items: flex-start; }
+      .roi-figures { gap: 2rem; }
+      .spare-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── EQUIPE ─── */
+    #equipe {
+      background: var(--bg);
+      padding: 120px 5%;
+    }
+    .equipe-container { max-width: 1200px; margin: 0 auto; }
+    .equipe-header { text-align: center; margin-bottom: 72px; }
+    .equipe-header .section-desc { margin: 0 auto; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    .team-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem 1.8rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .team-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FF6B2B, #0066FF);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .team-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
+    .team-card:hover::after { transform: scaleX(1); }
+
+    .team-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      position: relative;
+    }
+    .team-card:nth-child(1) .team-avatar { background: linear-gradient(135deg, #FF6B2B22, #FF6B2B44); color: #FF6B2B; border: 2px solid rgba(255,107,43,0.25); }
+    .team-card:nth-child(2) .team-avatar { background: linear-gradient(135deg, #0066FF18, #0066FF33); color: #0066FF; border: 2px solid rgba(0,102,255,0.2); }
+    .team-card:nth-child(3) .team-avatar { background: linear-gradient(135deg, #00B46422, #00B46444); color: #00A855; border: 2px solid rgba(0,180,100,0.22); }
+    .team-card:nth-child(4) .team-avatar { background: linear-gradient(135deg, #9B59B622, #9B59B644); color: #8E44AD; border: 2px solid rgba(155,89,182,0.22); }
+
+    .team-role {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 0.9rem;
+    }
+    .team-card:nth-child(1) .team-role { background: rgba(255,107,43,0.1); color: #FF6B2B; }
+    .team-card:nth-child(2) .team-role { background: rgba(0,102,255,0.08); color: #0066FF; }
+    .team-card:nth-child(3) .team-role { background: rgba(0,180,100,0.1); color: #00A855; }
+    .team-card:nth-child(4) .team-role { background: rgba(155,89,182,0.1); color: #8E44AD; }
+
+    .team-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.8rem;
+      color: var(--text);
+    }
+    .team-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1024px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .team-grid { grid-template-columns: 1fr; } }
+
+    /* ─── PRÉVISIONNEL FINANCIER ─── */
+    #previsionnel {
+      background: var(--dark-section);
+      padding: 120px 5%;
+      color: #F0F0F0;
+    }
+    .prev-container { max-width: 1300px; margin: 0 auto; }
+    .prev-header { text-align: center; margin-bottom: 72px; }
+    .prev-header .section-title { color: #F0F0F0; }
+    .prev-header .section-desc { color: rgba(255,255,255,0.5); margin: 0 auto; }
+
+    /* Grandes cartes par année */
+    .years-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 60px;
+    }
+    .year-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .year-card:hover { border-color: rgba(255,107,43,0.4); transform: translateY(-4px); }
+    .year-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .year-card.y1::before { background: linear-gradient(90deg, #FF6B2B, #FF9A00); }
+    .year-card.y2::before { background: linear-gradient(90deg, #0066FF, #00C3FF); }
+    .year-card.y3::before { background: linear-gradient(90deg, #00B464, #00E47C); }
+
+    .year-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .year-card.y1 .year-label { color: #FF6B2B; }
+    .year-card.y2 .year-label { color: #0066FF; }
+    .year-card.y3 .year-label { color: #00B464; }
+
+    .year-ca {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+      color: #F0F0F0;
+    }
+    .year-ca-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.8rem;
+    }
+
+    .year-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 1.4rem;
+    }
+    .year-metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .year-metric-name { color: rgba(255,255,255,0.45); }
+    .year-metric-val {
+      font-weight: 700;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .val-pos { color: #00B464; }
+    .val-neg { color: #FF4444; }
+    .val-neutral { color: #F0F0F0; }
+
+    /* Barre de progression CA */
+    .ca-bar-wrap { margin-bottom: 60px; }
+    .ca-bar-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #F0F0F0;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ca-bar-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+
+    .ca-bars { display: flex; flex-direction: column; gap: 16px; }
+    .ca-bar-row { display: grid; grid-template-columns: 80px 1fr 120px; gap: 16px; align-items: center; }
+    .ca-bar-year { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); }
+    .ca-bar-track {
+      background: rgba(255,255,255,0.06);
+      border-radius: 50px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .ca-bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .ca-bar-row.r1 .ca-bar-fill { background: linear-gradient(90deg, #FF6B2B, #FF9A00); width: 22%; }
+    .ca-bar-row.r2 .ca-bar-fill { background: linear-gradient(90deg, #0066FF, #00C3FF); width: 33%; }
+    .ca-bar-row.r3 .ca-bar-fill { background: linear-gradient(90deg, #00B464, #00E47C); width: 100%; }
+    .ca-bar-amount {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #F0F0F0;
+      text-align: right;
+    }
+
+    /* Note année 2 */
+    .prev-note {
+      background: rgba(255,107,43,0.08);
+      border: 1px solid rgba(255,107,43,0.2);
+      border-radius: 14px;
+      padding: 1.2rem 1.6rem;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.6;
+      margin-top: 40px;
+    }
+    .prev-note strong { color: #FF9A00; }
+
+    @media (max-width: 1024px) { .years-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .ca-bar-row { grid-template-columns: 60px 1fr 90px; } }
+
+    /* ─── VISION 5 ANS ─── */
+    #vision5ans {
+      background: var(--bg);
+      padding: 120px 5%;
+    }
+    .v5-container { max-width: 1200px; margin: 0 auto; }
+    .v5-header { text-align: center; margin-bottom: 72px; }
+    .v5-header .section-desc { margin: 0 auto; }
+
+    .v5-intro {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 3rem;
+      text-align: center;
+      margin-bottom: 60px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      position: relative;
+      overflow: hidden;
+    }
+    .v5-intro::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FF6B2B, #0066FF, #00B464);
+    }
+
+    .v5-pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 60px;
+    }
+    .v5-pillar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .v5-pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+
+    .v5-pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .v5-pillar-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .v5-pillar:nth-child(1) .v5-pillar-icon { background: rgba(255,107,43,0.1); }
+    .v5-pillar:nth-child(2) .v5-pillar-icon { background: rgba(0,102,255,0.08); }
+    .v5-pillar:nth-child(3) .v5-pillar-icon { background: rgba(0,180,100,0.1); }
+    .v5-pillar:nth-child(4) .v5-pillar-icon { background: rgba(155,89,182,0.1); }
+    .v5-pillar:nth-child(5) .v5-pillar-icon { background: rgba(255,165,0,0.1); }
+
+    .v5-pillar-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .v5-pillar-body {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .v5-pillar-body ul {
+      list-style: none;
+      margin-top: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .v5-pillar-body ul li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.87rem;
+    }
+    .v5-pillar-body ul li::before {
+      content: '→';
+      color: var(--accent-orange);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Pillar tech — pleine largeur */
+    .v5-pillar.full { grid-column: 1 / -1; }
+    .v5-pillar.full .v5-pillar-body { columns: 2; column-gap: 3rem; }
+
+    /* Résumé final */
+    .v5-summary {
+      background: var(--dark-section);
+      border-radius: 24px;
+      padding: 3rem;
+      text-align: center;
+    }
+    .v5-summary-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #FF6B2B;
+      margin-bottom: 1rem;
+    }
+    .v5-summary-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.6rem, 3vw, 2.5rem);
+      color: #F0F0F0;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      line-height: 1.15;
+    }
+    .v5-summary-text {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.8;
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+    }
+    .v5-summary-tagline {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #FF6B2B;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      .v5-pillars { grid-template-columns: 1fr; }
+      .v5-pillar.full { grid-column: 1; }
+      .v5-pillar.full .v5-pillar-body { columns: 1; }
+      .v5-intro { padding: 1.8rem; }
+    }
+
+    /* ─── AOS OVERRIDES ─── */
+    [data-aos] { transition-duration: 600ms !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ╔══════════════════════════ NAV ══════════════════════════╗ -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Vision<span>BTP</span></a>
+    <ul class="nav-links">
+      <li><a href="#equipe">L'Équipe</a></li>
+      <li><a href="#produit">Produit</a></li>
+      <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+      <li><a href="#technologie">Technologie</a></li>
+      <li><a href="#tarifs">Tarifs</a></li>
+      <li><a href="#concurrents">Concurrents</a></li>
+      <li><a href="#previsionnel">Prévisionnel</a></li>
+      <li><a href="#vision5ans">Vision 5 ans</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
+        <span class="toggle-icons"><span>☀️</span><span>🌙</span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ╔══════════════════════════ HERO ══════════════════════════╗ -->
+  <section id="hero">
+    <div class="hero-bg">
+      <video autoplay muted loop playsinline preload="auto">
+        <source src="page_de_garde_loop.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Licence Pro MBTP — Projet Innovant 2026</div>
+      <h1 class="hero-title">Le chantier du futur<br/><em>commence ici.</em></h1>
+      <p class="hero-sub">Vision BTP révolutionne la construction avec un casque IA à visière augmentée — connecté, intelligent, et taillé pour les exigences du terrain.</p>
+      <a href="#video-demo" class="hero-cta">
+        Découvrir le casque
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <div class="hero-scroll">
+      <span>Défiler</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ TICKER ════════════════════════════╗ -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker">
+      <!-- items duplicated for seamless loop via JS -->
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════ ÉQUIPE ══════════════════════════════╗ -->
+  <section id="equipe">
+    <div class="equipe-container">
+      <div class="equipe-header" data-aos="fade-up">
+        <div class="section-label">L'équipe fondatrice</div>
+        <h2 class="section-title">Quatre profils,<br/>un seul objectif.</h2>
+        <p class="section-desc">Vision BTP est portée par une équipe complémentaire de la Licence Pro MBTP, alliant expertise technique, vision commerciale, rigueur financière et maîtrise juridique.</p>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card" data-aos="fade-up" data-aos-delay="0">
+          <div class="team-avatar">HE</div>
+          <span class="team-role">Dirigeant</span>
+          <div class="team-name">Emilien Herlem</div>
+          <p class="team-desc">Porte la vision stratégique du projet et coordonne les équipes. Garant de la cohérence globale de Vision BTP, de la R&D au déploiement terrain.</p>
+        </div>
+
+        <div class="team-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="team-avatar">ZL</div>
+          <span class="team-role">Responsable Commercial</span>
+          <div class="team-name">Zoé Legros</div>
+          <p class="team-desc">Pilote la stratégie de conquête commerciale B2B, les relations avec les PME du BTP et les grands comptes. En charge des démonstrations terrain et des salons professionnels.</p>
+        </div>
+
+        <div class="team-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="team-avatar">ML</div>
+          <span class="team-role">Responsable Financier</span>
+          <div class="team-name">Mathis Locufier</div>
+          <p class="team-desc">Structure le modèle économique hybride CapEx/SaaS, pilote le prévisionnel financier et sécurise la rentabilité du projet à chaque étape de son développement.</p>
+        </div>
+
+        <div class="team-card" data-aos="fade-up" data-aos-delay="300">
+          <div class="team-avatar">LC</div>
+          <span class="team-role">Responsable Juridique</span>
+          <div class="team-name">Lorenzo Camus</div>
+          <p class="team-desc">Veille à la conformité réglementaire du produit (norme EN 397, RGPD, droit du travail) et sécurise les aspects contractuels liés aux partenariats industriels et aux certifications EPI.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ VIDEO DEMO ═════════════════════════╗ -->
+  <section id="video-demo">
+    <div class="video-container">
+      <div class="video-header" data-aos="fade-up">
+        <div class="section-label" style="color:#FF6B2B;">Vision BTP en action</div>
+        <h2 class="section-title">Voyez le casque<br/>prendre vie.</h2>
+        <p class="section-desc">De l'assemblage à la mise en service — découvrez comment le casque Vision BTP est conçu, construit et déployé sur les chantiers de demain.</p>
+      </div>
+
+      <div class="video-player-wrap" data-aos="fade-up">
+        <video controls preload="metadata" poster="">
+          <source src="video_assemblee.mp4" type="video/mp4" />
+          Votre navigateur ne supporte pas la lecture vidéo.
+        </video>
+      </div>
+
+      <div class="video-meta" data-aos="fade-up">
+        <span class="video-meta-label">Vision BTP — Document interne · 2026</span>
+        <div class="video-meta-tags">
+          <span class="video-tag">Assemblage produit</span>
+          <span class="video-tag">Certification EN 397</span>
+          <span class="video-tag">Made in France</span>
+          <span class="video-tag">Prototype v1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ LE PRODUIT ════════════════════════╗ -->
+  <section id="produit">
+    <div class="product-header" data-aos="fade-up">
+      <div class="section-label">Notre produit</div>
+      <h2 class="section-title">Un casque. Une révolution.</h2>
+      <p class="section-desc">Le casque IA Vision BTP est le premier équipement de protection individuelle doté d'une visière en réalité augmentée et d'une intelligence artificielle vocale intégrée, conçu pour le BTP.</p>
+    </div>
+
+    <div class="product-visual">
+      <div class="product-img-wrap" data-aos="fade-right">
+        <img src="casque_vision.png" alt="Casque Vision BTP — AR sur chantier" />
+        <div class="product-img-badge">🟠 <span>AR Ready</span> · Compatible BIM IFC</div>
+      </div>
+      <div class="product-text" data-aos="fade-left">
+        <div class="section-label">Certifié EN 397</div>
+        <h2 class="section-title">Pensé pour ceux qui construisent.</h2>
+        <p>Le casque IA Vision BTP allie robustesse terrain et technologie de pointe. Sa visière AR transparente superpose les données BIM au chantier réel, tandis que l'IA vocale répond à vos commandes mains libres — même avec des gants.</p>
+        <div class="product-tags">
+          <span class="product-tag">Visière AR transparente</span>
+          <span class="product-tag">IA vocale temps réel</span>
+          <span class="product-tag">Batterie 7-8h (déportée ceinture)</span>
+          <span class="product-tag">IP67 poussière/eau</span>
+          <span class="product-tag">Précision ±1mm</span>
+          <span class="product-tag">BIM IFC2x3 & IFC4</span>
+          <span class="product-tag">Mode Hors-Ligne natif</span>
+          <span class="product-tag">Norme EN 397</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" data-aos="fade-up" data-aos-delay="0">
+        <div class="card-icon orange">🏗️</div>
+        <h3>Visualisation BIM</h3>
+        <p>Superposez en temps réel les plans BIM sur le chantier. Réseaux, structures, cloisons — visibles à travers les murs.</p>
+      </div>
+      <div class="card" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-icon blue">🎙️</div>
+        <h3>IA Vocale</h3>
+        <p>Commandez le casque par la voix : "Montre-moi le plan du RDC", "Où sont les gaines électriques ?" — en totale situation de travail.</p>
+      </div>
+      <div class="card" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-icon orange">📚</div>
+        <h3>Formation intégrée</h3>
+        <p>Modules de formation e-learning accessibles directement sur chantier, à la voix ou au regard, sans quitter le poste de travail.</p>
+      </div>
+      <div class="card" data-aos="fade-up" data-aos-delay="300">
+        <div class="card-icon blue">🛡️</div>
+        <h3>Sécurité temps réel</h3>
+        <p>Alertes automatiques de zones à risque, rappels EPI, détection des situations dangereuses via les capteurs intégrés.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ FONCTIONNALITÉS ═══════════════════╗ -->
+  <section id="fonctionnalites">
+    <div class="features-container">
+      <div class="features-header" data-aos="fade-up">
+        <div class="section-label">Fonctionnalités</div>
+        <h2 class="section-title">Tout ce dont le chantier a besoin.</h2>
+        <p class="section-desc">Quatre fonctions majeures qui transforment radicalement la manière de travailler sur site.</p>
+      </div>
+
+      <!-- Feature 1 -->
+      <div class="feature-row">
+        <div class="feature-img" data-aos="fade-right">
+          <img src="bim_visor.png" alt="BIM augmenté sur visière — Vision BTP" />
+        </div>
+        <div class="feature-text" data-aos="fade-left">
+          <div class="feature-number">01</div>
+          <h3>BIM augmenté sur visière</h3>
+          <p>La visière AR du casque projette directement les maquettes numériques IFC sur votre champ de vision. Plus besoin de consulter des plans sur papier ou sur tablette : la réalité et le projet fusionnent.</p>
+          <ul class="feature-list">
+            <li>Navigation dans les étages et les corps d'état par commande vocale</li>
+            <li>Affichage sélectif : structure, réseaux électriques, plomberie, CVC</li>
+            <li>Mesures AR directement sur site avec précision au centimètre</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-row reverse">
+        <div class="feature-img" data-aos="fade-left">
+          <img src="formation_ar.png" alt="Formation active en situation — Vision BTP" />
+        </div>
+        <div class="feature-text" data-aos="fade-right">
+          <div class="feature-number">02</div>
+          <h3>Formation active en situation</h3>
+          <p>L'apprentissage se fait là où le travail se passe. Les modules de formation sont contextuels : le casque détecte ce que vous faites et propose le contenu adapté au bon moment.</p>
+          <ul class="feature-list">
+            <li>Bibliothèque de 200+ modules métier certifiés CNAM & OPPBTP</li>
+            <li>Fiches de procédures interactives affichées sur la visière</li>
+            <li>Suivi des compétences et progression en temps réel pour le chef de chantier</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-row">
+        <div class="feature-img" data-aos="fade-right">
+          <img src="securite_ar.png" alt="Sécurité active et alertes intelligentes — Vision BTP" />
+        </div>
+        <div class="feature-text" data-aos="fade-left">
+          <div class="feature-number">03</div>
+          <h3>Sécurité active et alertes intelligentes</h3>
+          <p>Le casque surveille en permanence l'environnement de travail. Capteurs IMU, détection de chute, géolocalisation indoor et périmètres de sécurité configurables — pour réduire les accidents à la source.</p>
+          <ul class="feature-list">
+            <li>Alerte chute détectée sous 200 ms avec notification automatique au chef</li>
+            <li>Rappels EPI contextuels selon la zone du chantier</li>
+            <li>Signalisation des zones à risque superposée en AR</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-row reverse" style="margin-bottom:0;">
+        <div class="feature-img" data-aos="fade-left">
+          <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80" alt="Données centralisées chantier" />
+        </div>
+        <div class="feature-text" data-aos="fade-right">
+          <div class="feature-number">04</div>
+          <h3>Base de données chantier centralisée</h3>
+          <p>Tous les documents du chantier — plans, DTU, fiches techniques, rapports — sont accessibles à la voix, depuis la visière, sans interrompre le travail en cours.</p>
+          <ul class="feature-list">
+            <li>Synchronisation cloud sécurisée (ISO 27001), mise à jour instantanée</li>
+            <li>Accès aux versions historiques des plans et aux notes de chantier</li>
+            <li>Partage de captures AR entre équipes en un mot vocal</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ TECHNOLOGIE ═══════════════════════╗ -->
+  <section id="technologie">
+    <div class="tech-container">
+      <div class="tech-header" data-aos="fade-up">
+        <div class="section-label" style="color:#0066FF;">Architecture technique</div>
+        <h2 class="section-title">Une tech d'avenir,<br/>une robustesse terrain.</h2>
+        <p class="section-desc">Développé en collaboration avec des ingénieurs BTP et des experts en IA, le casque Vision BTP repose sur une stack technologique éprouvée.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
+          <div class="stat-number" data-target="0.3">0.3<small style="font-size:2rem;">s</small></div>
+          <div class="stat-label">Latence IA vocale<br/>temps réel</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="stat-number">100<small style="font-size:2rem;">%</small></div>
+          <div class="stat-label">Mains libres —<br/>commandes vocales</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="stat-number">7-8<small style="font-size:2rem;">h</small></div>
+          <div class="stat-label">Autonomie batterie<br/>déportée à la ceinture</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+          <div class="stat-number">±1<small style="font-size:2rem;">mm</small></div>
+          <div class="stat-label">Précision positionnement<br/>LiDAR + IMU 9 axes</div>
+        </div>
+      </div>
+
+      <div class="tech-arch">
+        <div class="tech-arch-img" data-aos="fade-right">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80" alt="Circuit imprimé technologie IA" />
+        </div>
+        <div class="tech-arch-text" data-aos="fade-left">
+          <div class="section-label">Stack technologique</div>
+          <h3>Une architecture modulaire et évolutive</h3>
+          <div class="tech-stack">
+            <div class="tech-item">
+              <div class="tech-item-icon">🧠</div>
+              <div class="tech-item-text">
+                <strong>VisionOS — IA vocale embarquée</strong>
+                <span>OS ultra-simplifié, commande 100% vocale, micros anti-bruit chantier (grue, marteau-piqueur)</span>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-icon">📡</div>
+              <div class="tech-item-text">
+                <strong>Cloud VisionBTP — Streaming nuage de points</strong>
+                <span>Algorithmes de compression temps réel, synchronisation 5G/4G, stockage ISO 27001</span>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-icon">🔍</div>
+              <div class="tech-item-text">
+                <strong>Visière MicroLED — Guide d'onde optique</strong>
+                <span>Polycarbonate classe 1, zéro distorsion, lisible en plein soleil, norme EN 166 anti-UV</span>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-icon">🛰️</div>
+              <div class="tech-item-text">
+                <strong>Mode Hors-Ligne — Bulle de mémoire 20m</strong>
+                <span>Bascule automatique si perte réseau (tunnel, sous-sol) : continuité totale du chantier</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ POURQUOI ═══════════════════════════╗ -->
+  <section id="pourquoi">
+    <div class="why-container">
+      <div class="why-header" data-aos="fade-up">
+        <div class="section-label">Pourquoi Vision BTP ?</div>
+        <h2 class="section-title">Une valeur ajoutée pour chaque acteur du chantier.</h2>
+        <p class="section-desc">Le casque s'adapte aux besoins spécifiques de chaque utilisateur, du compagnon au directeur de projet.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card" data-aos="fade-up" data-aos-delay="0">
+          <div class="why-card-top">
+            <div class="why-avatar a">👷</div>
+            <div>
+              <div class="why-card-title">Pour les ouvriers</div>
+              <div class="why-card-sub">Compagnons & techniciens</div>
+            </div>
+          </div>
+          <ul class="why-benefits">
+            <li><span class="benefit-dot orange"></span>Plans BIM superposés à la réalité, mains libres totales — même avec des gants</li>
+            <li><span class="benefit-dot orange"></span>Formation contextuelle intégrée : tutoriels 3D au bon moment, sans quitter le poste</li>
+            <li><span class="benefit-dot orange"></span>Zéro erreur de pose : alignement millimétrique en continu pendant l'exécution</li>
+            <li><span class="benefit-dot orange"></span>Alertes sécurité automatiques : zones à risque visibles en AR avant toute intervention</li>
+          </ul>
+        </div>
+        <div class="why-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="why-card-top">
+            <div class="why-avatar b">📋</div>
+            <div>
+              <div class="why-card-title">Pour les chefs de chantier</div>
+              <div class="why-card-sub">Maîtrise d'œuvre & coordination</div>
+            </div>
+          </div>
+          <ul class="why-benefits">
+            <li><span class="benefit-dot blue"></span>Mise à jour des plans diffusée instantanément sur tous les casques depuis le Cloud</li>
+            <li><span class="benefit-dot blue"></span>Détection des conflits de réseaux (clash detection) en direct sur le terrain</li>
+            <li><span class="benefit-dot blue"></span>Alerte chute & incidents remontée en moins de 200 ms avec localisation précise</li>
+            <li><span class="benefit-dot blue"></span>Rapports de conformité "tel que construit" générés automatiquement</li>
+          </ul>
+        </div>
+        <div class="why-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="why-card-top">
+            <div class="why-avatar c">🏢</div>
+            <div>
+              <div class="why-card-title">Pour les entreprises</div>
+              <div class="why-card-sub">Directions & maîtres d'ouvrage</div>
+            </div>
+          </div>
+          <ul class="why-benefits">
+            <li><span class="benefit-dot green"></span>ROI dès la 1ère erreur évitée : une malfaçon coûte entre 5 000 € et 30 000 € de réparation</li>
+            <li><span class="benefit-dot green"></span>Prix d'entrée 2× plus bas que la concurrence directe : 2 400 € HT vs 5 000 € Trimble</li>
+            <li><span class="benefit-dot green"></span>Abonnement SaaS à 59 € HT/mois — traité en OpEx, pas en CapEx lourd</li>
+            <li><span class="benefit-dot green"></span>Objectif 3% à 5% des PME BTP françaises en 3 ans (600 à 1 000 entreprises clientes)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ TARIFS ═════════════════════════════╗ -->
+  <section id="tarifs">
+    <div class="tarifs-container">
+      <div class="tarifs-header" data-aos="fade-up">
+        <div class="section-label">Tarifs</div>
+        <h2 class="section-title">Simple. Transparent.<br/>Accessible aux PME.</h2>
+        <p class="section-desc">Un modèle hybride pensé pour supprimer la barrière à l'entrée : un investissement matériel maîtrisé, et un abonnement mensuel traité en frais de fonctionnement courant.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Carte CapEx -->
+        <div class="pricing-card capex" data-aos="fade-right">
+          <span class="pricing-pill">Matériel — CapEx</span>
+          <div class="pricing-label">Le casque Vision BTP</div>
+          <p class="pricing-desc">Achat unique du casque certifié EN 397, complet avec ses accessoires. Livré prêt à l'emploi dès le premier chantier.</p>
+          <div class="pricing-amount">
+            <span class="pricing-currency">€</span>
+            <span class="pricing-number">2 400</span>
+            <span class="pricing-suffix">HT / unité</span>
+          </div>
+          <ul class="pricing-includes">
+            <li><span class="price-check">✓</span>Casque complet certifié EN 397 + visière AR MicroLED</li>
+            <li><span class="price-check">✓</span>Batterie déportée ceinture × 2 (interchangeable à chaud)</li>
+            <li><span class="price-check">✓</span>Valise de transport et de charge rapide renforcée</li>
+            <li><span class="price-check">✓</span>Accessoires de confort (mousses, jugulaire 4 points Nylon)</li>
+            <li><span class="price-check">✓</span>Garantie Terrain : échange standard sous 48h sur chantier</li>
+            <li><span class="price-check">✓</span>Calibration LiDAR annuelle incluse la 1ère année</li>
+          </ul>
+        </div>
+
+        <!-- Carte SaaS -->
+        <div class="pricing-card saas" data-aos="fade-left">
+          <span class="pricing-pill">Logiciel & Cloud — OpEx</span>
+          <div class="pricing-label">Abonnement VisionOS Cloud</div>
+          <p class="pricing-desc">Accès illimité à la plateforme cloud, aux mises à jour IA et au support technique réactif. Engagement 12 mois, sans surprise.</p>
+          <div class="pricing-amount">
+            <span class="pricing-currency">€</span>
+            <span class="pricing-number">59</span>
+            <span class="pricing-suffix">HT / mois / casque</span>
+          </div>
+          <ul class="pricing-includes">
+            <li><span class="price-check">✓</span>Plateforme Cloud VisionBTP — stockage BIM & nuages de points</li>
+            <li><span class="price-check">✓</span>Algorithmes de streaming et compression temps réel</li>
+            <li><span class="price-check">✓</span>OS vocal embarqué VisionOS — mises à jour automatiques</li>
+            <li><span class="price-check">✓</span>Mode Hors-Ligne natif (bulle mémoire 20 m)</li>
+            <li><span class="price-check">✓</span>Support technique SAV réactif (échange standard 48h)</li>
+            <li><span class="price-check">✓</span>Conformité RGPD — charte zéro flicage, ISO 27001</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ROI Banner -->
+      <div class="roi-banner" data-aos="fade-up">
+        <div class="roi-text">
+          <div class="section-label">Retour sur investissement</div>
+          <div class="roi-title">Amorti dès la première erreur évitée.</div>
+          <p class="roi-sub">Dans le bâtiment, une seule malfaçon ou un percement de canalisation coûte entre 5 000 € et 30 000 € de réparation et de pénalités. Le casque Vision BTP se finance lui-même dès le premier incident évité.</p>
+        </div>
+        <div class="roi-figures">
+          <div class="roi-figure">
+            <div class="roi-number">2 400 €</div>
+            <div class="roi-figure-label">investissement matériel</div>
+          </div>
+          <div class="roi-figure">
+            <div class="roi-number">59 €/mois</div>
+            <div class="roi-figure-label">abonnement cloud</div>
+          </div>
+          <div class="roi-figure">
+            <div class="roi-number">×10</div>
+            <div class="roi-figure-label">ROI potentiel dès J+1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pièces de remplacement -->
+      <div class="spare-parts" data-aos="fade-up">
+        <div class="spare-parts-title">🔧 Changements & remplacement</div>
+        <div class="spare-grid">
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Visière AR</div>
+              <div class="spare-item-desc">Remplacement visière seule — si l'électronique est HS, casque entier à changer</div>
+            </div>
+            <div class="spare-item-price">790 €</div>
+          </div>
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Coque du casque</div>
+              <div class="spare-item-desc">Adaptable au reste du système</div>
+            </div>
+            <div class="spare-item-price">80 €</div>
+          </div>
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Processeur SoC</div>
+              <div class="spare-item-desc">Unité de calcul embarquée</div>
+            </div>
+            <div class="spare-item-price">490 €</div>
+          </div>
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Capteurs IMU + LiDAR</div>
+              <div class="spare-item-desc">Module de positionnement millimétrique</div>
+            </div>
+            <div class="spare-item-price">300 €</div>
+          </div>
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Batterie + BMS</div>
+              <div class="spare-item-desc">Pack énergie déporté ceinture</div>
+            </div>
+            <div class="spare-item-price">130 €</div>
+          </div>
+          <div class="spare-item">
+            <div>
+              <div class="spare-item-name">Mousse + sangle + assemblage</div>
+              <div class="spare-item-desc">Kit confort complet + jugulaire 4 points</div>
+            </div>
+            <div class="spare-item-price">370 €</div>
+          </div>
+        </div>
+        <p class="spare-note">* Tous les prix sont indiqués HT. La modularité du casque Vision BTP permet de ne remplacer que la pièce défectueuse, sans racheter l'ensemble du système.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ CONCURRENTS ════════════════════════╗ -->
+  <section id="concurrents">
+    <div class="competitors-container">
+      <div class="competitors-header" data-aos="fade-up">
+        <div class="section-label">Paysage concurrentiel</div>
+        <h2 class="section-title">Nous connaissons<br/>nos concurrents.</h2>
+        <p class="section-desc">La concurrence directe est menée par des géants américains qui ciblent les grands groupes. Aucun ne propose une solution clé en main pensée pour guider l'ouvrier simplement et directement.</p>
+      </div>
+
+      <!-- Cards concurrents directs -->
+      <div class="competitors-grid" data-aos="fade-up">
+        <div class="comp-card comp-direct">
+          <div class="comp-card-header">
+            <div class="comp-badge direct">Concurrent direct</div>
+            <div class="comp-origin">🇺🇸 Sunnyvale, Californie</div>
+          </div>
+          <h3 class="comp-name">Trimble XR10<br/><span>avec HoloLens 2</span></h3>
+          <p class="comp-desc">Premier casque de chantier à intégrer le système holographique Microsoft HoloLens 2 directement sur un casque de protection certifié MSA V-Gard.</p>
+          <div class="comp-pros-cons">
+            <div class="comp-pros">
+              <div class="comp-pros-title">✓ Points forts</div>
+              <ul>
+                <li>Écosystème logiciel très mature</li>
+                <li>Marque reconnue chez les géomètres et majors</li>
+              </ul>
+            </div>
+            <div class="comp-cons">
+              <div class="comp-cons-title">✗ Points faibles</div>
+              <ul>
+                <li>Prix &gt; 5 000 € — hors budget PME</li>
+                <li>Autonomie 2-3h seulement</li>
+                <li>Logiciel complexe, formation lourde</li>
+              </ul>
+            </div>
+          </div>
+          <div class="comp-price-tag">
+            <span class="comp-price">&gt; 5 000 €</span>
+            <span class="comp-price-label">par unité + licences</span>
+          </div>
+        </div>
+
+        <div class="comp-card comp-direct">
+          <div class="comp-card-header">
+            <div class="comp-badge direct">Concurrent direct</div>
+            <div class="comp-origin">🇺🇸 Plantation, Floride</div>
+          </div>
+          <h3 class="comp-name">Magic Leap 2<br/><span>version Industrie/Safety</span></h3>
+          <p class="comp-desc">Lunettes AR de dernière génération adaptables à certains équipements industriels, offrant le plus large champ de vision du marché pour la projection BIM.</p>
+          <div class="comp-pros-cons">
+            <div class="comp-pros">
+              <div class="comp-pros-title">✓ Points forts</div>
+              <ul>
+                <li>Qualité optique exceptionnelle</li>
+                <li>Champ de vision le plus large du marché</li>
+                <li>Très léger</li>
+              </ul>
+            </div>
+            <div class="comp-cons">
+              <div class="comp-cons-title">✗ Points faibles</div>
+              <ul>
+                <li>Pas un casque de chantier natif — non EPI</li>
+                <li>Boîtier déporté complexe</li>
+                <li>Résistance limitée à la poussière de gros œuvre</li>
+              </ul>
+            </div>
+          </div>
+          <div class="comp-price-tag">
+            <span class="comp-price">Non EPI</span>
+            <span class="comp-price-label">interdit sur la plupart des chantiers</span>
+          </div>
+        </div>
+
+        <div class="comp-card comp-direct">
+          <div class="comp-card-header">
+            <div class="comp-badge direct">Concurrent direct</div>
+            <div class="comp-origin">🇺🇸 Vancouver, Washington</div>
+          </div>
+          <h3 class="comp-name">XYALIS<br/><span>RealWear AR BTP</span></h3>
+          <p class="comp-desc">Solution associant le casque monoculaire ultra-durci de RealWear à une suite logicielle industrielle dédiée au guidage visuel sur chantiers complexes.</p>
+          <div class="comp-pros-cons">
+            <div class="comp-pros">
+              <div class="comp-pros-title">✓ Points forts</div>
+              <ul>
+                <li>Matériel très résistant</li>
+                <li>100% mains libres, commande vocale avancée</li>
+                <li>Autonomie &gt; 8h</li>
+              </ul>
+            </div>
+            <div class="comp-cons">
+              <div class="comp-cons-title">✗ Points faibles</div>
+              <ul>
+                <li>Petit écran monoculaire déporté — pas de visière holographique grand angle</li>
+                <li>Moins immersif pour les grands nuages de points</li>
+              </ul>
+            </div>
+          </div>
+          <div class="comp-price-tag">
+            <span class="comp-price">Écran 2D</span>
+            <span class="comp-price-label">pas de visière AR grand angle</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table de comparaison -->
+      <div class="comp-table-wrap" data-aos="fade-up">
+        <div class="comp-table-title">
+          <div class="section-label">Tableau comparatif</div>
+          <h3>Vision BTP vs la concurrence</h3>
+        </div>
+        <div class="comp-table-scroll">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Critère</th>
+                <th class="vision-col">Vision BTP</th>
+                <th>Trimble XR10</th>
+                <th>Magic Leap 2</th>
+                <th>XYALIS / RealWear</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Certifié EPI (EN 397)</td>
+                <td class="vision-col"><span class="check">✓</span> Natif</td>
+                <td><span class="check">✓</span> Oui</td>
+                <td><span class="cross">✗</span> Non</td>
+                <td><span class="check">✓</span> Oui</td>
+              </tr>
+              <tr>
+                <td>Visière AR grand angle</td>
+                <td class="vision-col"><span class="check">✓</span> Guide d'onde MicroLED</td>
+                <td><span class="check">✓</span> HoloLens 2</td>
+                <td><span class="check">✓</span> Très large</td>
+                <td><span class="cross">✗</span> Petit écran mono</td>
+              </tr>
+              <tr>
+                <td>Commande vocale mains libres</td>
+                <td class="vision-col"><span class="check">✓</span> VisionOS natif</td>
+                <td><span class="check check-partial">~</span> Partiel</td>
+                <td><span class="check check-partial">~</span> Gestuel/regard</td>
+                <td><span class="check">✓</span> Avancé</td>
+              </tr>
+              <tr>
+                <td>Autonomie batterie</td>
+                <td class="vision-col"><span class="check">✓</span> 7-8h (ceinture)</td>
+                <td><span class="cross">✗</span> 2-3h</td>
+                <td><span class="check check-partial">~</span> 3-5h</td>
+                <td><span class="check">✓</span> &gt;8h</td>
+              </tr>
+              <tr>
+                <td>Mode Hors-Ligne</td>
+                <td class="vision-col"><span class="check">✓</span> Bulle 20m native</td>
+                <td><span class="cross">✗</span> Non</td>
+                <td><span class="cross">✗</span> Non</td>
+                <td><span class="check check-partial">~</span> Limité</td>
+              </tr>
+              <tr>
+                <td>Prix matériel HT</td>
+                <td class="vision-col"><span class="check">✓</span> 2 400 €</td>
+                <td><span class="cross">✗</span> &gt; 5 000 €</td>
+                <td><span class="cross">✗</span> &gt; 3 500 €</td>
+                <td><span class="cross">✗</span> &gt; 4 000 €</td>
+              </tr>
+              <tr>
+                <td>Abonnement logiciel</td>
+                <td class="vision-col"><span class="check">✓</span> 59 € / mois</td>
+                <td><span class="cross">✗</span> Licences lourdes</td>
+                <td><span class="cross">✗</span> Intégrateurs coûteux</td>
+                <td><span class="cross">✗</span> Non transparent</td>
+              </tr>
+              <tr>
+                <td>Cible principale</td>
+                <td class="vision-col"><span class="check">✓</span> PME BTP 10-250 sal.</td>
+                <td>Grands groupes</td>
+                <td>Industrie / R&D</td>
+                <td>Techniciens industriels</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Avantage concurrentiel synthèse -->
+      <div class="comp-advantage" data-aos="fade-up">
+        <div class="comp-advantage-text">
+          <div class="section-label">Notre positionnement unique</div>
+          <h3>L'espace stratégique laissé vide par la concurrence.</h3>
+          <p>Les concurrents directs ont choisi les grands comptes avec des prix prohibitifs et une complexité technique réservée aux ingénieurs. Les alternatives (tablettes, plans papier) maintiennent le "bureau" séparé du "terrain". Vision BTP occupe un créneau totalement vide : la <strong>haute technologie de chantier clé en main, accessible au budget d'une PME.</strong></p>
+        </div>
+        <div class="comp-pillars">
+          <div class="comp-pillar">
+            <div class="comp-pillar-icon">💰</div>
+            <strong>Prix /2</strong>
+            <span>2 400 € vs 5 000 €+ pour Trimble — même technologie, accès démocratisé</span>
+          </div>
+          <div class="comp-pillar">
+            <div class="comp-pillar-icon">🎯</div>
+            <strong>Clé en main</strong>
+            <span>Aucune compétence informatique requise — l'ouvrier regarde, l'IA fait le reste</span>
+          </div>
+          <div class="comp-pillar">
+            <div class="comp-pillar-icon">📶</div>
+            <strong>Hors-Ligne</strong>
+            <span>Seule solution fonctionnant en sous-sol et en zone blanche sans interruption</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ PRÉVISIONNEL ════════════════════════╗ -->
+  <section id="previsionnel">
+    <div class="prev-container">
+      <div class="prev-header" data-aos="fade-up">
+        <div class="section-label" style="color:#FF6B2B;">Plan financier prévisionnel</div>
+        <h2 class="section-title">3 ans pour conquérir<br/>le marché.</h2>
+        <p class="section-desc">Projections établies sur la base d'une montée en charge progressive — phase d'amorçage, croissance commerciale, puis accélération à grande échelle.</p>
+      </div>
+
+      <!-- Cartes 3 années -->
+      <div class="years-grid">
+        <div class="year-card y1" data-aos="fade-up" data-aos-delay="0">
+          <div class="year-label">Année 1 — Amorçage</div>
+          <div class="year-ca">268 028 €</div>
+          <div class="year-ca-label">Chiffre d'affaires HT</div>
+          <div class="year-metrics">
+            <div class="year-metric">
+              <span class="year-metric-name">Marge brute</span>
+              <span class="year-metric-val val-neutral">172 028 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">EBE</span>
+              <span class="year-metric-val val-pos">+ 26 608 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Résultat net</span>
+              <span class="year-metric-val val-pos">+ 10 268 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Seuil de rentabilité</span>
+              <span class="year-metric-val val-neutral">249 207 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">CAF</span>
+              <span class="year-metric-val val-pos">+ 24 068 €</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="year-card y2" data-aos="fade-up" data-aos-delay="100">
+          <div class="year-label">Année 2 — Croissance</div>
+          <div class="year-ca">401 281 €</div>
+          <div class="year-ca-label">Chiffre d'affaires HT</div>
+          <div class="year-metrics">
+            <div class="year-metric">
+              <span class="year-metric-name">Marge brute</span>
+              <span class="year-metric-val val-neutral">286 081 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">EBE</span>
+              <span class="year-metric-val val-neg">- 132 699 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Résultat net</span>
+              <span class="year-metric-val val-neg">- 147 527 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Seuil de rentabilité</span>
+              <span class="year-metric-val val-neutral">608 215 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">CAF</span>
+              <span class="year-metric-val val-neg">- 133 727 €</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="year-card y3" data-aos="fade-up" data-aos-delay="200">
+          <div class="year-label">Année 3 — Accélération</div>
+          <div class="year-ca">1 201 092 €</div>
+          <div class="year-ca-label">Chiffre d'affaires HT</div>
+          <div class="year-metrics">
+            <div class="year-metric">
+              <span class="year-metric-name">Marge brute</span>
+              <span class="year-metric-val val-neutral">865 088 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">EBE</span>
+              <span class="year-metric-val val-pos">+ 359 808 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Résultat net</span>
+              <span class="year-metric-val val-pos">+ 253 125 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">Seuil de rentabilité</span>
+              <span class="year-metric-val val-neutral">722 537 €</span>
+            </div>
+            <div class="year-metric">
+              <span class="year-metric-name">CAF</span>
+              <span class="year-metric-val val-pos">+ 266 925 €</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre progression CA -->
+      <div class="ca-bar-wrap" data-aos="fade-up">
+        <div class="ca-bar-title">Progression du chiffre d'affaires</div>
+        <div class="ca-bars">
+          <div class="ca-bar-row r1">
+            <span class="ca-bar-year">Année 1</span>
+            <div class="ca-bar-track"><div class="ca-bar-fill"></div></div>
+            <span class="ca-bar-amount">268 028 €</span>
+          </div>
+          <div class="ca-bar-row r2">
+            <span class="ca-bar-year">Année 2</span>
+            <div class="ca-bar-track"><div class="ca-bar-fill"></div></div>
+            <span class="ca-bar-amount">401 281 €</span>
+          </div>
+          <div class="ca-bar-row r3">
+            <span class="ca-bar-year">Année 3</span>
+            <div class="ca-bar-track"><div class="ca-bar-fill"></div></div>
+            <span class="ca-bar-amount">1 201 092 €</span>
+          </div>
+        </div>
+
+        <div class="prev-note">
+          ⚠️ <strong>Note sur l'année 2 :</strong> Le résultat négatif de l'année 2 (-147 527 €) s'explique par une montée en charge volontaire des effectifs (recrutements commerciaux et techniques) et des investissements marketing (salons BIM World, Batimat). Cette phase est anticipée et financée par la CAF de l'année 1 et les lignes de crédit. Le retour à la rentabilité est confirmé dès l'année 3 avec un résultat net de +253 125 €.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ VISION 5 ANS ═══════════════════════╗ -->
+  <section id="vision5ans">
+    <div class="v5-container">
+      <div class="v5-header" data-aos="fade-up">
+        <div class="section-label">Vision à 5 ans</div>
+        <h2 class="section-title">Leader européen<br/>du casque connecté BTP.</h2>
+        <p class="section-desc">Notre ambition va bien au-delà du lancement — Vision BTP a une feuille de route claire pour dominer un marché continental.</p>
+      </div>
+
+      <div class="v5-intro" data-aos="fade-up">
+        Dans 5 ans, VisionBTP ambitionne de devenir le <strong>leader européen incontesté</strong> du casque connecté en réalité augmentée pour le secteur du BTP. Notre vision est à la fois commerciale, technologique et stratégique — avec pour objectif de vendre plusieurs centaines de milliers d'unités à travers l'Europe, de conquérir les grands groupes internationaux et de générer des revenus à plusieurs dizaines de millions d'euros.
+      </div>
+
+      <div class="v5-pillars">
+
+        <div class="v5-pillar" data-aos="fade-up" data-aos-delay="0">
+          <div class="v5-pillar-head">
+            <div class="v5-pillar-icon">🌍</div>
+            <div class="v5-pillar-title">Expansion commerciale européenne</div>
+          </div>
+          <div class="v5-pillar-body">
+            <p>Ouverture de filiales commerciales dans une dizaine de pays européens : Allemagne, Belgique, Espagne, Italie, Pays-Bas, Pologne, Suisse, Autriche et Royaume-Uni. Chaque filiale disposera d'une équipe dédiée, d'un stock de casques et de formateurs agréés sur place.</p>
+            <p style="margin-top:0.8rem;">Développement d'un réseau de revendeurs et distributeurs partenaires dans chaque pays pour accélérer la pénétration du marché.</p>
+          </div>
+        </div>
+
+        <div class="v5-pillar" data-aos="fade-up" data-aos-delay="100">
+          <div class="v5-pillar-head">
+            <div class="v5-pillar-icon">🏆</div>
+            <div class="v5-pillar-title">Notoriété européenne solide</div>
+          </div>
+          <div class="v5-pillar-body">
+            <p>Présence dans tous les salons professionnels majeurs du secteur (Batimat, Intermat, Bauma…) et utilisation de nos casques sur des chantiers emblématiques à travers l'Europe.</p>
+            <p style="margin-top:0.8rem;">La presse spécialisée parlera régulièrement de nous. VisionBTP sera naturellement associé à l'innovation, la sécurité et la productivité sur les chantiers.</p>
+          </div>
+        </div>
+
+        <div class="v5-pillar" data-aos="fade-up" data-aos-delay="200">
+          <div class="v5-pillar-head">
+            <div class="v5-pillar-icon">🏢</div>
+            <div class="v5-pillar-title">Présence physique multiple</div>
+          </div>
+          <div class="v5-pillar-body">
+            <p>Un siège social en France (Hauts-de-France), des bureaux dans chaque pays cible, et potentiellement une usine d'assemblage en Europe pour maîtriser notre chaîne de production.</p>
+            <p style="margin-top:0.8rem;">Création d'une <strong>Académie VisionBTP</strong> dédiée à la formation AR sur chantiers, et d'un centre R&D pour continuer à innover en interne.</p>
+          </div>
+        </div>
+
+        <div class="v5-pillar" data-aos="fade-up" data-aos-delay="300">
+          <div class="v5-pillar-head">
+            <div class="v5-pillar-icon">🏗️</div>
+            <div class="v5-pillar-title">Conquête des grands groupes</div>
+          </div>
+          <div class="v5-pillar-body">
+            <p>Après avoir prouvé notre valeur auprès des PME, nous viserons Vinci, Bouygues Construction, Eiffage, Spie, Colas, Hochtief, Skanska, Ferrovial et Balfour Beatty.</p>
+            <ul>
+              <li>Flottes de plusieurs milliers de casques avec déploiement progressif</li>
+              <li>Maintenance sur site sous 24h et logiciels personnalisés</li>
+              <li>Objectif : au moins 3 grands comptes européens d'ici 5 ans</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="v5-pillar full" data-aos="fade-up">
+          <div class="v5-pillar-head">
+            <div class="v5-pillar-icon">⚡</div>
+            <div class="v5-pillar-title">Développement technologique permanent</div>
+          </div>
+          <div class="v5-pillar-body">
+            <ul>
+              <li>Visière encore plus fine, légère et résistante — champ de vision élargi, définition 4K</li>
+              <li>Autonomie batterie portée à 2 jours complets, recharge rapide en moins d'une heure</li>
+              <li>IA plus puissante : détection automatique des obstacles et erreurs de lecture de plans</li>
+              <li>Fonctionnalités collaboratives : partage de vue entre ouvriers, supervision à distance, enregistrement vidéo des interventions</li>
+              <li>Compatibilité totale avec tous les logiciels BIM (Revit, AutoCAD, Archicad, Navisworks, Tekla…) et les drones de relevé</li>
+              <li>Application mobile & web complète pour gérer la flotte à distance : plans, utilisation, mises à jour</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Résumé -->
+      <div class="v5-summary" data-aos="fade-up">
+        <div class="v5-summary-label">En résumé</div>
+        <div class="v5-summary-title">Dans 5 ans, VisionBTP ne sera plus<br/>une simple startup étudiante.</div>
+        <p class="v5-summary-text">Ce sera une entreprise européenne reconnue, rentable et ambitieuse, qui aura vendu des centaines de milliers de casques, ouvert plusieurs filiales, conquis les grands groupes et généré des revenus importants. Nous n'excluons pas une IPO ou un partenariat stratégique — mais notre préférence reste de rester indépendants pour garder notre âme d'innovateur.</p>
+        <div class="v5-summary-tagline">L'aventure ne fait que commencer. 🚀</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ CONTACT ════════════════════════════╗ -->
+  <section id="contact">
+    <div class="contact-container">
+      <div class="contact-header" data-aos="fade-up">
+        <div class="section-label">Nous contacter</div>
+        <h2 class="section-title">Intéressé par Vision BTP ?</h2>
+        <p class="section-desc">Que vous soyez une entreprise du BTP, un investisseur ou un partenaire potentiel, nous serions ravis d'échanger sur votre projet.</p>
+      </div>
+      <form class="contact-form" data-aos="fade-up" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">Nom complet</label>
+          <input type="text" id="name" placeholder="Jean Dupont" required />
+        </div>
+        <div class="form-group">
+          <label for="company">Entreprise</label>
+          <input type="text" id="company" placeholder="Mon Entreprise BTP" />
+        </div>
+        <div class="form-group full">
+          <label for="email">Adresse e-mail</label>
+          <input type="email" id="email" placeholder="jean.dupont@entreprise.fr" required />
+        </div>
+        <div class="form-group full">
+          <label for="message">Votre message</label>
+          <textarea id="message" rows="5" placeholder="Décrivez votre besoin ou votre projet..." required></textarea>
+        </div>
+        <div class="form-submit">
+          <button type="submit" class="btn-primary">Envoyer le message →</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════ FOOTER ═════════════════════════════╗ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="nav-logo">Vision<span>BTP</span></a>
+          <p>Vision BTP conçoit les équipements intelligents de la construction de demain. Notre mission : donner aux professionnels du BTP les outils technologiques pour construire mieux, plus vite et plus sûrement.</p>
+          <div class="footer-socials">
+            <a class="social-btn" href="#" title="LinkedIn">in</a>
+            <a class="social-btn" href="#" title="Twitter/X">𝕏</a>
+            <a class="social-btn" href="#" title="YouTube">▶</a>
+            <a class="social-btn" href="#" title="Instagram">📷</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Produit</h4>
+          <ul>
+            <li><a href="#produit">Le casque IA</a></li>
+            <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+            <li><a href="#technologie">Architecture tech</a></li>
+            <li><a href="#">Tarifs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Entreprise</h4>
+          <ul>
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">Équipe</a></li>
+            <li><a href="#">Presse</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <!-- QR Code -->
+      <div class="footer-qr" data-aos="fade-up">
+        <div class="footer-qr-inner">
+          <div id="qrcode"></div>
+          <div class="footer-qr-text">
+            <p class="footer-qr-title">Accéder au site</p>
+            <p class="footer-qr-sub">Scannez pour ouvrir<br/>Vision BTP sur mobile</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Vision BTP — Licence Pro MBTP. Tous droits réservés.</span>
+        <div style="display:flex;gap:1.5rem;">
+          <a href="#">Mentions légales</a>
+          <a href="#">Politique de confidentialité</a>
+          <a href="#">CGU</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── SCRIPTS ─── -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    // ── AOS init ──
+    AOS.init({ once: true, offset: 80, easing: 'ease-out-cubic' });
+
+    // ── Theme toggle ──
+    const html = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('vbtp-theme') || 'light';
+    html.setAttribute('data-theme', saved);
+    toggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('vbtp-theme', next);
+    });
+
+    // ── Ticker ──
+    const tickerWords = [
+      'Réalité Augmentée', 'IA Vocale', 'Sécurité Chantier', 'BIM IFC',
+      'Formation Intégrée', 'Vision BTP', 'Technologie AR', 'Mains Libres',
+      '100% BTP', 'Innovation 2026', 'Chantier Connecté', 'Données Temps Réel'
+    ];
+    const tickerEl = document.getElementById('ticker');
+    const makeItems = () => tickerWords.map(w =>
+      `<span class="ticker-item"><span class="ticker-dot"></span>${w}</span>`
+    ).join('');
+    // duplicate for seamless loop
+    tickerEl.innerHTML = makeItems() + makeItems();
+
+    // ── Nav scroll effect ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.style.boxShadow = window.scrollY > 20
+        ? '0 2px 20px rgba(0,0,0,0.1)' : 'none';
+    });
+
+    // ── QR Code ──
+    window.addEventListener('load', () => {
+      new QRCode(document.getElementById('qrcode'), {
+        text: 'https://earnest-buttercream-3b8227.netlify.app/',
+        width: 120,
+        height: 120,
+        colorDark: '#1A1A1A',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    });
+
+    // ── Form submit ──
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.btn-primary');
+      btn.textContent = '✓ Message envoyé !';
+      btn.style.background = '#00B464';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Envoyer le message →';
+        btn.style.background = '';
+        btn.disabled = false;
+        e.target.reset();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
